@@ -23,7 +23,7 @@
     /// the contents of this method with the code editor.
     /// </summary>
     private void InitializeComponent() {
-      System.Windows.Forms.DataVisualization.Charting.Series series2 = new System.Windows.Forms.DataVisualization.Charting.Series();
+      System.Windows.Forms.DataVisualization.Charting.Series series1 = new System.Windows.Forms.DataVisualization.Charting.Series();
       this.menuStrip1 = new System.Windows.Forms.MenuStrip();
       this.управлениеToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
       this.построитьГрафикToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -168,8 +168,8 @@
       // 
       this.chart1.Location = new System.Drawing.Point(376, 71);
       this.chart1.Name = "chart1";
-      series2.Name = "Series1";
-      this.chart1.Series.Add(series2);
+      series1.Name = "Series1";
+      this.chart1.Series.Add(series1);
       this.chart1.Size = new System.Drawing.Size(401, 300);
       this.chart1.TabIndex = 4;
       this.chart1.Text = "chart1";
@@ -203,7 +203,7 @@
       this.Controls.Add(this.menuStrip1);
       this.MainMenuStrip = this.menuStrip1;
       this.Name = "Form3";
-      this.Text = "Form3";
+      this.Text = "Метод дихотомии";
       this.menuStrip1.ResumeLayout(false);
       this.menuStrip1.PerformLayout();
       ((System.ComponentModel.ISupportInitialize)(this.txtE)).EndInit();

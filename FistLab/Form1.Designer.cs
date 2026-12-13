@@ -23,7 +23,7 @@
     /// содержимое этого метода с помощью редактора кода.
     /// </summary>
     private void InitializeComponent() {
-      System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea5 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
+      System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea4 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
       this.sortingShow = new System.Windows.Forms.DataGridView();
       this.ValueColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
       this.textBox1 = new System.Windows.Forms.TextBox();
@@ -36,19 +36,19 @@
       this.checkBoxBogo = new System.Windows.Forms.CheckBox();
       this.menuStrip1 = new System.Windows.Forms.MenuStrip();
       this.управлениеToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-      this.рассчитатьToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
       this.очиститьToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+      this.stopButton = new System.Windows.Forms.ToolStripMenuItem();
       this.импортToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
       this.importFromExcelToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
       this.importFromGoogleSheetsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
       this.dataGridViewResults = new System.Windows.Forms.DataGridView();
       this.AlgorithmColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
       this.TimeColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+      this.colIterations = new System.Windows.Forms.DataGridViewTextBoxColumn();
       this.checkBoxReverse = new System.Windows.Forms.CheckBox();
       this.label1 = new System.Windows.Forms.Label();
       this.groupBox1 = new System.Windows.Forms.GroupBox();
-      this.stopButton = new System.Windows.Forms.ToolStripMenuItem();
-      this.colIterations = new System.Windows.Forms.DataGridViewTextBoxColumn();
+      this.button1 = new System.Windows.Forms.Button();
       ((System.ComponentModel.ISupportInitialize)(this.sortingShow)).BeginInit();
       ((System.ComponentModel.ISupportInitialize)(this.chartVisualizer)).BeginInit();
       this.menuStrip1.SuspendLayout();
@@ -103,8 +103,8 @@
       this.chartVisualizer.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
-      chartArea5.Name = "ChartArea1";
-      this.chartVisualizer.ChartAreas.Add(chartArea5);
+      chartArea4.Name = "ChartArea1";
+      this.chartVisualizer.ChartAreas.Add(chartArea4);
       this.chartVisualizer.Location = new System.Drawing.Point(380, 40);
       this.chartVisualizer.Name = "chartVisualizer";
       this.chartVisualizer.Size = new System.Drawing.Size(440, 260);
@@ -175,26 +175,25 @@
       // управлениеToolStripMenuItem
       // 
       this.управлениеToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.рассчитатьToolStripMenuItem,
             this.очиститьToolStripMenuItem,
             this.stopButton});
       this.управлениеToolStripMenuItem.Name = "управлениеToolStripMenuItem";
       this.управлениеToolStripMenuItem.Size = new System.Drawing.Size(85, 20);
       this.управлениеToolStripMenuItem.Text = "Управление";
       // 
-      // рассчитатьToolStripMenuItem
-      // 
-      this.рассчитатьToolStripMenuItem.Name = "рассчитатьToolStripMenuItem";
-      this.рассчитатьToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
-      this.рассчитатьToolStripMenuItem.Text = "Рассчитать";
-      this.рассчитатьToolStripMenuItem.Click += new System.EventHandler(this.рассчитатьToolStripMenuItem_Click);
-      // 
       // очиститьToolStripMenuItem
       // 
       this.очиститьToolStripMenuItem.Name = "очиститьToolStripMenuItem";
-      this.очиститьToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+      this.очиститьToolStripMenuItem.Size = new System.Drawing.Size(138, 22);
       this.очиститьToolStripMenuItem.Text = "Очистить";
       this.очиститьToolStripMenuItem.Click += new System.EventHandler(this.очиститьToolStripMenuItem_Click);
+      // 
+      // stopButton
+      // 
+      this.stopButton.Name = "stopButton";
+      this.stopButton.Size = new System.Drawing.Size(138, 22);
+      this.stopButton.Text = "Остановить";
+      this.stopButton.Click += new System.EventHandler(this.stopButton_Click);
       // 
       // импортToolStripMenuItem
       // 
@@ -229,7 +228,7 @@
             this.AlgorithmColumn,
             this.TimeColumn,
             this.colIterations});
-      this.dataGridViewResults.Location = new System.Drawing.Point(18, 226);
+      this.dataGridViewResults.Location = new System.Drawing.Point(12, 226);
       this.dataGridViewResults.MultiSelect = false;
       this.dataGridViewResults.Name = "dataGridViewResults";
       this.dataGridViewResults.ReadOnly = true;
@@ -250,6 +249,12 @@
       this.TimeColumn.HeaderText = "Время (мс)";
       this.TimeColumn.Name = "TimeColumn";
       this.TimeColumn.ReadOnly = true;
+      // 
+      // colIterations
+      // 
+      this.colIterations.HeaderText = "Кол-во итераций";
+      this.colIterations.Name = "colIterations";
+      this.colIterations.ReadOnly = true;
       // 
       // checkBoxReverse
       // 
@@ -284,24 +289,26 @@
       this.groupBox1.TabStop = false;
       this.groupBox1.Text = "Алгоритмы";
       // 
-      // stopButton
+      // button1
       // 
-      this.stopButton.Name = "stopButton";
-      this.stopButton.Size = new System.Drawing.Size(180, 22);
-      this.stopButton.Text = "Остановить";
-      this.stopButton.Click += new System.EventHandler(this.stopButton_Click);
-      // 
-      // colIterations
-      // 
-      this.colIterations.HeaderText = "Кол-во итераций";
-      this.colIterations.Name = "colIterations";
-      this.colIterations.ReadOnly = true;
+      this.button1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(167)))), ((int)(((byte)(69)))));
+      this.button1.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+      this.button1.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+      this.button1.ForeColor = System.Drawing.Color.White;
+      this.button1.Location = new System.Drawing.Point(33, 183);
+      this.button1.Name = "button1";
+      this.button1.Size = new System.Drawing.Size(109, 37);
+      this.button1.TabIndex = 10;
+      this.button1.Text = "Отсортировать элементы";
+      this.button1.UseVisualStyleBackColor = false;
+      this.button1.Click += new System.EventHandler(this.рассчитатьToolStripMenuItem_Click);
       // 
       // Form1
       // 
       this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
       this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
       this.ClientSize = new System.Drawing.Size(828, 479);
+      this.Controls.Add(this.button1);
       this.Controls.Add(this.groupBox1);
       this.Controls.Add(this.label1);
       this.Controls.Add(this.checkBoxReverse);
@@ -313,7 +320,7 @@
       this.Controls.Add(this.menuStrip1);
       this.MainMenuStrip = this.menuStrip1;
       this.Name = "Form1";
-      this.Text = "Form1";
+      this.Text = "Сортировки";
       ((System.ComponentModel.ISupportInitialize)(this.sortingShow)).EndInit();
       ((System.ComponentModel.ISupportInitialize)(this.chartVisualizer)).EndInit();
       this.menuStrip1.ResumeLayout(false);
@@ -340,7 +347,6 @@
     private System.Windows.Forms.CheckBox checkBoxBogo;
     private System.Windows.Forms.MenuStrip menuStrip1;
     private System.Windows.Forms.ToolStripMenuItem управлениеToolStripMenuItem;
-    private System.Windows.Forms.ToolStripMenuItem рассчитатьToolStripMenuItem;
     private System.Windows.Forms.ToolStripMenuItem очиститьToolStripMenuItem;
     private System.Windows.Forms.DataGridView dataGridViewResults;
     private System.Windows.Forms.DataGridViewTextBoxColumn AlgorithmColumn;
@@ -353,6 +359,7 @@
     private System.Windows.Forms.GroupBox groupBox1;
     private System.Windows.Forms.ToolStripMenuItem stopButton;
     private System.Windows.Forms.DataGridViewTextBoxColumn colIterations;
+    private System.Windows.Forms.Button button1;
   }
 }
 

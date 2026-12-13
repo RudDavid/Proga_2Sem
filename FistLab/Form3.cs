@@ -78,6 +78,9 @@ namespace FistLab {
             "Корень уравнения: x = " + result.Root.ToString(format) + "\n" +
             "f(x) = " + result.RootValue.ToString(format) + "\n" +
             "Итераций: " + result.Iterations;
+
+        // Отрисовка корня на графике
+        PlotGraph(funcStr, a, b);
       } catch (Exception ex) {
         MessageBox.Show(ex.Message, "Ошибка расчёта",
             MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -112,75 +115,80 @@ namespace FistLab {
     // ============================================================
     // ОТРИСОВКА ГРАФИКА (вызывается из "Построить график")
     // ============================================================
-  private void PlotGraph(string funcStr, double a, double b) {
-    chart1.Series["Function"].Points.Clear();
-    chart1.Series["RootPoint"].Points.Clear();
+    private void PlotGraph(string funcStr, double a, double b) {
+      // Очищаем только линию функции. Точку корня не трогаем, 
+      // если она была рассчитана ранее (или очистим её, если её нет)
+      chart1.Series["Function"].Points.Clear();
+      chart1.Series["RootPoint"].Points.Clear();
 
-    // Расширяем диапазон
-    double delta = (b - a) * 0.1; // Можно уменьшить, если нужно
-    double minX = a - delta;
-    double maxX = b + delta;
-    if (Math.Abs(maxX - minX) < 0.1) { minX -= 1; maxX += 1; }
+      // Расширяем диапазон, чтобы график не был "прижат" к краям
+      double delta = (b - a) * 0.1;
+      double minX = a - delta;
+      double maxX = b + delta;
+      if (Math.Abs(maxX - minX) < 0.1) { minX -= 1; maxX += 1; }
 
-    int pointsCount = 5000; 
-    double step = (maxX - minX) / pointsCount;
+      int pointsCount = 5000;
+      double step = (maxX - minX) / pointsCount;
 
-    // Ограничение по Y. Если функция выше/ниже — считаем это разрывом.
-    const double yLimit = 10; // Уменьшил до 10, чтобы график был более "классическим"
+      const double yLimit = 10;
+      bool isInGap = false;
 
-    bool isInGap = false; // Флаг, что мы находимся в зоне разрыва
-
-    for (int i = 0; i <= pointsCount; i++) {
+      for (int i = 0; i <= pointsCount; i++) {
         double x = minX + i * step;
-        
+
         try {
-            double y = _solver.CalculateFunction(funcStr, x);
+          double y = _solver.CalculateFunction(funcStr, x);
+          bool isValid = !double.IsNaN(y) && !double.IsInfinity(y) && Math.Abs(y) <= yLimit;
 
-            // Проверяем, является ли точка "нормальной"
-            // (не NaN, не бесконечность и не выходит за наши рамки yLimit)
-            bool isValid = !double.IsNaN(y) && !double.IsInfinity(y) && Math.Abs(y) <= yLimit;
-
-            if (isValid) {
-                // Если мы только что вышли из разрыва, добавляем пустую точку,
-                // чтобы начать новую линию
-                if (isInGap) {
-                    chart1.Series["Function"].Points.AddXY(x, double.NaN);
-                    isInGap = false;
-                }
-                
-                // Добавляем нормальную точку
-                chart1.Series["Function"].Points.AddXY(x, y);
-            } 
-            else {
-                // Если точка невалидна (улетела в бесконечность или за yLimit)
-                // и мы еще не в разрыве, добавляем пустую точку, чтобы оборвать линию
-                if (!isInGap) {
-                    chart1.Series["Function"].Points.AddXY(x, double.NaN);
-                    // ДОБАВЛЯЕМ ВТОРУЮ ПУСТУЮ ТОЧКУ ДЛЯ НАДЕЖНОСТИ
-                    chart1.Series["Function"].Points.AddXY(x, double.NaN);
-                    isInGap = true;
-                }
+          if (isValid) {
+            if (isInGap) {
+              chart1.Series["Function"].Points.AddXY(x, double.NaN);
+              isInGap = false;
             }
-        } 
-        catch { 
-            // При ошибке вычисления тоже ставим разрыв
+            chart1.Series["Function"].Points.AddXY(x, y);
+          } else {
             if (!isInGap) {
-                chart1.Series["Function"].Points.AddXY(x, double.NaN);
-                chart1.Series["Function"].Points.AddXY(x, double.NaN);
-                isInGap = true;
+              chart1.Series["Function"].Points.AddXY(x, double.NaN);
+              chart1.Series["Function"].Points.AddXY(x, double.NaN);
+              isInGap = true;
             }
+          }
+        } catch {
+          if (!isInGap) {
+            chart1.Series["Function"].Points.AddXY(x, double.NaN);
+            chart1.Series["Function"].Points.AddXY(x, double.NaN);
+            isInGap = true;
+          }
         }
-    }
+      }
 
-    // Рисуем корень, если он есть
-    if (_lastRootX.HasValue && _lastRootY.HasValue) {
-        if (Math.Abs(_lastRootY.Value) <= yLimit) {
-            chart1.Series["RootPoint"].Points.AddXY(_lastRootX.Value, _lastRootY.Value);
-        }
-    }
+      // --- ИСПРАВЛЕННАЯ ОТРИСОВКА КОРНЯ ---
+      if (_lastRootX.HasValue && _lastRootY.HasValue) {
+        // Добавляем точку
+        chart1.Series["RootPoint"].Points.AddXY(_lastRootX.Value, _lastRootY.Value);
+      }
 
-    chart1.ChartAreas[0].RecalculateAxesScale();
-}
+      // ====================================================
+      // ГЛАВНЫЙ ФИКС: ЖЕСТКО ЗАДАЕМ ГРАНИЦЫ ОСЕЙ
+      // ====================================================
+
+      // Убираем отступы от краев графика (чтобы не было пустых полей)
+      chart1.ChartAreas[0].AxisX.IsMarginVisible = false;
+      chart1.ChartAreas[0].AxisY.IsMarginVisible = false;
+
+      // Принудительно задаем диапазоны осей. 
+      // Ось X — от minX до maxX (с учетом расширения)
+      chart1.ChartAreas[0].AxisX.Minimum = minX;
+      chart1.ChartAreas[0].AxisX.Maximum = maxX;
+
+      // Ось Y — фиксируем от -10 до 10 (или от -yLimit до yLimit)
+      // Это не даст графику "растянуться" из-за тангенса
+      chart1.ChartAreas[0].AxisY.Minimum = -yLimit;
+      chart1.ChartAreas[0].AxisY.Maximum = yLimit;
+
+      // Перерисовываем сетку внутри наших границ
+      chart1.ChartAreas[0].RecalculateAxesScale();
+    }
 
     // ============================================================
     // БЛОК 4: ОЧИСТИТЬ

@@ -1,10 +1,51 @@
-﻿using System;
+﻿using NCalc;
+using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Text.RegularExpressions;
-using NCalc;
 
 namespace FistLab {
   public class MathSolver {
+    // Словарь синонимов для функций. 
+    // Ключ - то, что вводит пользователь. Значение - то, что понимает NCalc.
+    private readonly Dictionary<string, string> _functionSynonyms = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) {
+      { "pow", "Pow" },
+      { "ln", "Log" },      // Натуральный логарифм в NCalc - это Log
+      { "log", "Log10" },   // Десятичный логарифм (если нужно)
+      { "sqrt", "Sqrt" },
+      { "abs", "Abs" },
+      { "sin", "Sin" },
+      { "cos", "Cos" },
+      { "tan", "Tan" },
+      { "tg", "Tan" },
+      { "exp", "Exp" }
+    };
+
+    private string NormalizeFormula(string formula) {
+      if (string.IsNullOrWhiteSpace(formula)) return formula;
+
+      // 1. Замена слов по словарю
+      foreach (var pair in _functionSynonyms) {
+        // \b означает "граница слова", чтобы не заменить "log" внутри слова "catalog"
+        // IgnoreCase позволяет писать "Pow", "POW", "pow"
+        formula = Regex.Replace(formula, $@"\b{pair.Key}\b", pair.Value, RegexOptions.IgnoreCase);
+      }
+
+      // 2. Замена оператора ^
+      // В NCalc ^ - это XOR, поэтому мы превращаем a^b в Pow(a, b)
+      // Простая регулярка для (a)^(b) или a^b. 
+      // Если выражение сложное (x+1)^2, регулярка чуть усложняется:
+      string pattern = @"([a-zA-Z0-9_\(\)\.]+)\^([a-zA-Z0-9_\(\)\.]+)";
+      while (Regex.IsMatch(formula, pattern)) {
+        formula = Regex.Replace(formula, pattern, "Pow($1, $2)");
+      }
+
+      // 3. Замена x на [x] (для NCalc)
+      formula = Regex.Replace(formula, @"(?<![a-zA-Z_])x(?![a-zA-Z_])", "[x]", RegexOptions.IgnoreCase);
+
+      return formula;
+    }
+
     /// <summary>
     /// Вычисляет значение функции f(x) для заданного x через NCalc
     /// </summary>
@@ -12,10 +53,7 @@ namespace FistLab {
       try {
         // NCalc использует квадратные скобки для параметров: [x]
         // Заменяем одиночный 'x' (не входящий в состав слов типа "exp") на "[x]"
-        string normalized = Regex.Replace(
-            expression,
-            @"(?<![a-zA-Z_])x(?![a-zA-Z_])",
-            "[x]");
+        string normalized = NormalizeFormula(expression);
 
         // Создаем выражение (InvariantCulture — точка как разделитель)
         var expr = new Expression(normalized, CultureInfo.InvariantCulture);
@@ -57,6 +95,7 @@ namespace FistLab {
       const int maxIter = 10000;
 
       while ((b - a) / 2 > eps && iterations < maxIter) {
+        iterations++;
         c = (a + b) / 2;
         double fc = CalculateFunction(funcStr, c);
 
@@ -69,7 +108,6 @@ namespace FistLab {
           a = c;
           fa = fc;
         }
-        iterations++;
       }
 
       double root = (a + b) / 2;
