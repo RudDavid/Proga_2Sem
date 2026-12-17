@@ -29,5 +29,13 @@ namespace FistLab {
 
       form.FormClosed += (s, args) => this.Show();
     }
+
+    private void button3_Click(object sender, EventArgs e) {
+      Form5 form = new Form5();
+      form.Show();
+      this.Hide();
+
+      form.FormClosed += (s, args) => this.Show();
+    }
   }
 }
